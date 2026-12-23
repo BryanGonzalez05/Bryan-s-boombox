@@ -181,6 +181,20 @@
        
     </div>
 
+    <div id="missingSongFileContainer" class="hidden">
+        <div id="missingSongFileDiv">
+            <h3>Song File error!</h3>
+
+            <form id="fixContainerForm">
+                <h4>do you wish to repair the missing or corrupt song file?</h4>
+                <input type="file" id="repairFile" name="repairFile" accept="audio/mpeg,audio/ogg,audio/wav" placeholder="select file">
+                <button id="repairBTN">repair</button>
+            </form>
+
+            <button id="deleteMRCSong">delete song</button>
+        </div>
+    </div>
+
     <script src="./homepage/homepageScript.js"></script>
 </body>
 </html>

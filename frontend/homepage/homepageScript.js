@@ -1,3 +1,5 @@
+import { deleteSong } from "../../backend/controller/songController";
+
 //offest for loading songs
 let song_offset = 0;
 let playlist_offset = 0;
@@ -322,9 +324,9 @@ const playBTN = document.getElementById('play');
 songLib_body.addEventListener('click',async(event)=>{
     
     const songD = event.target.closest('.song-div');
-
+    
+    //if selected a song we must play it
     if(songD){
-
 
         const selectedSongID = Number(songD.dataset.songID);
 
@@ -371,6 +373,10 @@ songLib_body.addEventListener('click',async(event)=>{
                 playBTN.classList.add('hidden');
                 pauseBTN.classList.remove('hidden');
             }
+            else if(response.status === 404){
+                //if we fail to play the song then something may be wrong with the song file
+                requestSongFileRepair(selectedSongID);
+            }
         }
         catch(err){
             console.log(err);
@@ -379,6 +385,39 @@ songLib_body.addEventListener('click',async(event)=>{
 
 })
 
+function requestSongFileRepair(selectedSongID){
+    const missingSongFileContainer = document.getElementById('missingSongFileContainer');
+    missingSongFileContainer.classList.remove('hidden');
+
+    const deleteBTN = document.getElementById('deleteMRCSong');
+    deleteBTN.addEventListener('click', async()=>{
+        //create this function to delete song
+        deleteSongFunc(selectedSongID);
+    })
+
+    const repairForm = document.getElementById('fixContainerForm');
+    repairForm.addEventListener('submit', async(e)=>{
+        e.preventDefault();
+
+        try{
+
+            const nForm = new FormData();
+            const rf = document.getElementById('repairedFile');
+
+            if(!rf.files[0]){
+                return;
+            }
+
+            nForm.append('file', rf.files[0]);
+
+            //func to pass to back
+            //create the fetch and catch api route 
+        }
+        catch(error){
+            console.log(error);
+        }
+    })
+}
 
 //pause song
 const pauseplayDIV = document.getElementById('pauseplayDIV');

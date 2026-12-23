@@ -2,7 +2,8 @@ import express from 'express'
 const router = express.Router();
 //file handler
 import multer from 'multer';
-import {UploadSong, deleteSong, editSong, loadSongs, playSong} from '../controller/songController.js'
+import {UploadSong, deleteSong, editSong,
+        loadSongs, playSong, repairSong} from '../controller/songController.js'
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -78,12 +79,22 @@ const fileFilter_SongImage = (req,file,callback) =>{
 const upload2 = multer({storage: storage_SongImage, fileFilter : fileFilter_SongImage});
 
 
+const replaceStorage = multer.diskStorage({
+    destination: function(req, file, callback){
+        callback(null,songDirPath);
+    },
+    filename: function(req,file, callback){
+        callback(null, file.originalname);
+    }
+})
+const upload3 = multer({storage: replaceStorage, fileFilter: fileFilter});
 
 
 
 router.post('/UploadSong', upload.single('file'), UploadSong);
 router.delete('/deleteSong', deleteSong);
 router.put('/editSong/:id', upload2.single('file'), editSong);
+router.put('/repairAudioFile/:id', upload3.single('file'), repairSong);
 router.get('/loadSongs/:offset', imageCheck, loadSongs);
 router.post('/playSong', playSong);
 //create a router that PUTS a new default image

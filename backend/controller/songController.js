@@ -209,3 +209,37 @@ export const playSong = (req,res) =>{
           return res.status(500).json({message : 'internal server error!'});
      }
 }
+
+
+export const repairSong = (req,res)=>{
+     const songId = req.params.id;
+     const file = req.file;
+
+     if(!file){
+          return res.status(400).json({message:'Error! file is missing!'});
+     }
+
+     const row = db.prepare(
+          `select * 
+          from songLib 
+          where songID = ?`
+     ).get(songId);
+
+     if(!row){
+          return res.status(404).json({message: 'Error! song not found'})
+     }
+
+     const songPath = path.join('SongFolder', file.filename);
+
+     const result = db.prepare(
+          `Update songLib
+          set songPath = ?
+          where songID = ?`
+     ).run(songPath, songId);
+     
+     if(result.changes === 0){
+          return res.status(200).json({message: 'Song has been repaired!'});
+     }
+     
+     return res.status(500).json({message: 'Error! song was not repaired'});
+}
