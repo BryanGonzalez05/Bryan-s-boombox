@@ -396,7 +396,8 @@ async function playSong(songIndex){
 async function requestSongFileRepair(songIndex){
     const missingSongFileContainer = document.getElementById('missingSongFileContainer');
     missingSongFileContainer.classList.remove('hidden');
-    
+    document.body.overflow = "hidden";
+
     const selectedSongID = songArr[songIndex].songID;
 
     const deleteBTN = document.getElementById('deleteMRCSong');
@@ -412,6 +413,7 @@ async function requestSongFileRepair(songIndex){
             }
 
             missingSongFileContainer.classList.add('hidden');
+            document.body.overflow = '';
         }
     };
 
@@ -428,6 +430,7 @@ async function requestSongFileRepair(songIndex){
             const isOkay = await repairSongFunc(nForm, selectedSongID);
             if(isOkay){
                 missingSongFileContainer.classList.add('hidden');
+                document.body.overflow = '';
                 await playSong(songIndex);
             }
 
