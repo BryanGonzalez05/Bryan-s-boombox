@@ -1,5 +1,4 @@
 
-
 //offest for loading songs
 let song_offset = 0;
 let playlist_offset = 0;
@@ -175,7 +174,7 @@ function add_new_song_div(s){
 
     const new_song_div = document.createElement('div');
     new_song_div.classList.add('song-div');
-    new_song_div.dataset.songID = s.songID;
+    new_song_div.dataset.songId = s.songID;
     new_song_div.innerHTML = `
             <div class="left">
                 <div class="imgDiv">
@@ -328,7 +327,7 @@ songLib_body.addEventListener('click',async(event)=>{
     //if selected a song we must play it
     if(songD){
 
-        const selectedSongID = Number(songD.dataset.songID);
+        const selectedSongID = Number(songD.dataset.songId);
 
         songIndex = songArr.findIndex(s => s.songID === selectedSongID);
 
@@ -337,18 +336,25 @@ songLib_body.addEventListener('click',async(event)=>{
             return;
         }
 
+        await playSong(songIndex);
+    }
+
+})
+
+//playsong func
+async function playSong(songIndex){
+    try{
         const url = `http://localhost:5000/song/playSong`;
 
-        try{
-            const response = await fetch(url,{
+         const response = await fetch(url,{
                 method : 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({songPath : songArr[songIndex].songPath})
             })
             
-            const data = await response.blob();
 
             if(response.ok){
+                const data = await response.blob();
                 if(audioDiv.classList.contains('hidden')){
                     audioDiv.classList.remove('hidden');
                 }
@@ -362,62 +368,127 @@ songLib_body.addEventListener('click',async(event)=>{
                 currentUrlSongPlaying = URL.createObjectURL(data);
 
                 const fetchImage = `http://localhost:5000/${songArr[songIndex].imagePath}`;
-                console.log(fetchImage);
+                //console.log(fetchImage);
                 playingSongImage.src = fetchImage;
 
                 songtitle.textContent = songArr[songIndex].songName;
                 currentDurration.textContent = '0:00';
                 //maxDurration.textContent = String (songArr[songIndex].duration);
                 audio.src = currentUrlSongPlaying;
+
                 await audio.play();
+
                 playBTN.classList.add('hidden');
                 pauseBTN.classList.remove('hidden');
             }
             else if(response.status === 404){
                 //if we fail to play the song then something may be wrong with the song file
-                requestSongFileRepair(selectedSongID);
+                await requestSongFileRepair(songIndex);
             }
-        }
-        catch(err){
-            console.log(err);
-        }
+    }   
+    catch(e){
+        console.error(e);
+        return;
     }
+}
 
-})
 
-function requestSongFileRepair(selectedSongID){
+async function requestSongFileRepair(songIndex){
     const missingSongFileContainer = document.getElementById('missingSongFileContainer');
     missingSongFileContainer.classList.remove('hidden');
-    document.body.overflow = "hidden";
     
+    const selectedSongID = songArr[songIndex].songID;
+
     const deleteBTN = document.getElementById('deleteMRCSong');
-    deleteBTN.addEventListener('click', async()=>{
+    deleteBTN.onclick = async()=>{
         //create this function to delete song
-        deleteSongFunc(selectedSongID);
-    })
+        const isOkay = await deleteSongFunc(selectedSongID);
+
+        if(isOkay){
+            const rowSong = songLib_body.querySelector(`.song-div[data-song-id="${selectedSongID}"]`);
+
+            if(rowSong){
+                rowSong.remove();
+            }
+
+            missingSongFileContainer.classList.add('hidden');
+        }
+    };
 
     const repairForm = document.getElementById('fixContainerForm');
-    repairForm.addEventListener('submit', async(e)=>{
+    repairForm.onsubmit = async(e)=>{
         e.preventDefault();
 
         try{
 
-            const nForm = new FormData();
-            const rf = document.getElementById('repairedFile');
-
-            if(!rf.files[0]){
-                return;
-            }
-
-            nForm.append('file', rf.files[0]);
+            const nForm = new FormData(repairForm);
 
             //func to pass to back
             //create the fetch and catch api route 
+            const isOkay = await repairSongFunc(nForm, selectedSongID);
+            if(isOkay){
+                missingSongFileContainer.classList.add('hidden');
+                await playSong(songIndex);
+            }
+
         }
         catch(error){
             console.log(error);
         }
-    })
+    };
+}
+
+//delete song function
+async function deleteSongFunc(selectedSongID){
+    try{
+        const url = 'http://localhost:5000/song/deleteSong';
+
+        const response = await fetch(url,{
+            method: 'DELETE',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({songIds : selectedSongID})
+        });
+
+        const data = await response.json();
+        if(response.ok){
+            console.log(data.message);
+            return true;
+        }
+
+        console.error(data.message);
+        return false; 
+        
+    }
+    catch(e){
+        console.error(e);
+        return false; 
+    }
+}   
+
+//repair song func
+async function repairSongFunc(nForm, selectedSongID){
+    try{
+        const url = `http://localhost:5000/song/repairAudioFile/${selectedSongID}`;
+
+        const response = await fetch(url,{
+            method: 'PUT',
+            body : nForm
+        })
+
+        const data = await response.json();
+        if(response.ok){
+            console.log(data.message);
+            return true; 
+        }
+
+        console.log(data.message);
+        return false; 
+        
+    }
+    catch(e){
+        console.error(e);
+        return false;
+    }
 }
 
 //pause song
@@ -489,7 +560,7 @@ audio.addEventListener('ended', async()=>{
                 currentUrlSongPlaying = URL.createObjectURL(data);
 
                 const fetchImage = `http://localhost:5000/${songArr[songIndex].imagePath}`;
-                console.log(fetchImage);
+                //console.log(fetchImage);
                 playingSongImage.src = fetchImage;
 
                 songtitle.textContent = songArr[songIndex].songName;

@@ -216,7 +216,9 @@ export const repairSong = (req,res)=>{
      const file = req.file;
 
      if(!file){
-          return res.status(400).json({message:'Error! file is missing!'});
+          return res.status(400).json({
+               message:'Error! file is missing!'
+          });
      }
 
      const row = db.prepare(
@@ -237,7 +239,7 @@ export const repairSong = (req,res)=>{
           where songID = ?`
      ).run(songPath, songId);
      
-     if(result.changes === 0){
+     if(result.changes === 1){
           return res.status(200).json({message: 'Song has been repaired!'});
      }
      
