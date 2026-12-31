@@ -1,4 +1,4 @@
-import { deleteSong } from "../../backend/controller/songController";
+
 
 //offest for loading songs
 let song_offset = 0;
@@ -388,7 +388,8 @@ songLib_body.addEventListener('click',async(event)=>{
 function requestSongFileRepair(selectedSongID){
     const missingSongFileContainer = document.getElementById('missingSongFileContainer');
     missingSongFileContainer.classList.remove('hidden');
-
+    document.body.overflow = "hidden";
+    
     const deleteBTN = document.getElementById('deleteMRCSong');
     deleteBTN.addEventListener('click', async()=>{
         //create this function to delete song

@@ -327,6 +327,10 @@ body{
     margin: 0;
 }
 
+
+/* missing or corrupt styling*/
+
+
 @media screen and (max-width: 600px){
         #audioDiv{
     position: fixed;
